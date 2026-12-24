@@ -9,7 +9,8 @@ My portfolio site. One page in plain HTML, CSS and JavaScript, with no framework
 | `public/index.html` | Page content |
 | `public/styles.css` | Styling |
 | `public/main.js` | Project cards, drawings, degree timeline |
-| `public/_headers` | Security headers, sent by Cloudflare Pages |
+| `public/_headers` | Security headers, sent by Cloudflare |
+| `wrangler.jsonc` | Cloudflare settings |
 | `scripts/` | Checks for the site files and the live headers |
 | `.github/workflows/checks.yml` | Runs the checks on every push and pull request |
 
@@ -17,9 +18,9 @@ My portfolio site. One page in plain HTML, CSS and JavaScript, with no framework
 
 - A strict Content-Security-Policy: only the site's own files can load, and inline code is blocked
 - No cookies, trackers or third-party scripts. The font is served from this site
-- Gitleaks looks for leaked secrets, including in old commits
+- Gitleaks looks for leaked secrets, in every commit
 - GitHub Actions are pinned to exact commits and run with read-only access
-- The live security headers are checked every Monday
+- The live security headers are compared with `public/_headers` after every push and every Monday
 
 The page makes one outside request, to the public GitHub API, to show when my current projects were last updated.
 
@@ -36,7 +37,7 @@ Then open <http://localhost:8000>.
 
 ```bash
 bash scripts/check-site.sh
-bash scripts/check-headers.sh https://your-site.pages.dev
+bash scripts/check-headers.sh https://portfolio.durgeshpotukuchi.workers.dev
 ```
 
 ## Accessibility

@@ -2,14 +2,39 @@
 # Checks the site files: valid JavaScript, no missing files, nothing the security policy would block.
 set -euo pipefail
 cd "$(dirname "$0")/../public"
-fail=0
 node --check main.js
-for f in $(grep -oE '(src|href)="[^"#:]+"' <(sed 's/<!--.*-->//' index.html) | sed -E 's/.*="([^"]+)"/\1/' | sort -u); do
-  [ -f "$f" ] || { echo "Missing file: $f"; fail=1; }
-done
-if grep -nE 'style="|<style|onclick=|<script>' index.html || grep -n 'style="' main.js; then
-  echo "Inline code or styles found. The security policy blocks these."; fail=1
-fi
-if grep -nE 'eval\(|document\.write|http://' index.html main.js; then echo "Risky code found."; fail=1; fi
-[ "$fail" -eq 0 ] && echo "Site files look good."
-exit "$fail"
+node - <<'JS'
+const fs = require('fs');
+const html = fs.readFileSync('index.html', 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+const css = fs.readFileSync('styles.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const js = fs.readFileSync('main.js', 'utf8');
+const problems = [];
+
+// every file the page or the styles point to must exist
+const value = `(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`;
+const refs = [
+  ...html.matchAll(new RegExp(`\\s(?:src|href)\\s*=\\s*${value}`, 'gi')),
+  ...css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^\s"')]+))\s*\)/gi),
+].map(m => m[1] ?? m[2] ?? m[3]);
+for (const ref of new Set(refs)) {
+  if (/^(#|\/\/|[a-z][a-z0-9+.-]*:)/i.test(ref)) continue; // links to other places
+  const file = ref.replace(/[?#].*$/, '').replace(/^\//, '');
+  if (!fs.existsSync(file || 'index.html')) problems.push(`Missing file: ${ref}`);
+}
+
+// the security policy blocks inline code and styles
+const tags = html.match(/<[a-z](?:"[^"]*"|'[^']*'|[^'">])*>/gi) || [];
+for (const tag of tags) {
+  const names = tag.replace(/"[^"]*"|'[^']*'/g, '""');
+  if (/^<style\b/i.test(tag)) problems.push('Inline <style> found');
+  if (/^<script\b/i.test(tag) && !/\ssrc\s*=/i.test(names)) problems.push(`Inline script found: ${tag}`);
+  if (/\sstyle\s*=/i.test(names)) problems.push(`Inline style found: ${tag}`);
+  if (/\son[a-z]+\s*=/i.test(names)) problems.push(`Inline event handler found: ${tag}`);
+}
+if (/<[a-z][^>]*\sstyle\s*=\s*["']/i.test(js)) problems.push('Inline style found in main.js');
+if (/\beval\(|document\.write|http:\/\//.test(html + js)) problems.push('Risky code found: eval, document.write or http://');
+
+problems.forEach(p => console.log(p));
+if (problems.length) process.exit(1);
+console.log('Site files look good.');
+JS

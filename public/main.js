@@ -116,6 +116,8 @@ all.forEach(b=>{
 });
 const eye=new IntersectionObserver(es=>{for(const e of es){const b=e.target;if(e.isIntersecting){vis.add(b);if(!seen.has(b)){seen.add(b);queue.push(b)}}else if(hovered!==b)vis.delete(b)}next()},{threshold:.55});
 all.forEach(b=>eye.observe(b));document.addEventListener('visibilitychange',next);
+/* if the visitor turns on reduced motion while the page is open, stop and show every finished drawing */
+still.addEventListener('change',()=>{if(!still.matches)return;pause();queue=[];all.forEach(b=>{seen.add(b);put(b,1)})});
 
 /* degree timeline: follows today's date, so it never needs editing */
 {const tl=document.getElementById('tl'),a=new Date(2023,6,1),z=new Date(2028,6,1),at=d=>Math.max(0,Math.min(1,(d-a)/(z-a))),n=new Date(),p=at(n),pc=x=>(x*100).toFixed(2)+'%';
