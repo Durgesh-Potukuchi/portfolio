@@ -9,6 +9,7 @@ My portfolio site. One page in plain HTML, CSS and JavaScript, with no framework
 | `public/index.html` | Page content |
 | `public/styles.css` | Styling |
 | `public/main.js` | Project cards, drawings, degree timeline |
+| `public/icon.svg`, `favicon.ico`, `apple-touch-icon.png` | Site icon for tabs, bookmarks and phones |
 | `public/_headers` | Security headers, sent by Cloudflare |
 | `wrangler.jsonc` | Cloudflare settings |
 | `scripts/` | Checks for the site files and the live headers |
