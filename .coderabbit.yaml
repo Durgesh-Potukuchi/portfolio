@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: en-US
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  auto_review:
+    enabled: true
+    drafts: false
+  path_instructions:
+    - path: "public/**"
+      instructions: >-
+        Plain HTML, CSS and JavaScript with no framework or build step. Flag security problems first,
+        then accessibility. Do not suggest frameworks. Inline scripts and inline styles are not allowed.
+    - path: "public/_headers"
+      instructions: Flag any change that weakens a security header.
+    - path: ".github/workflows/**"
+      instructions: Flag unpinned actions and permissions wider than needed.

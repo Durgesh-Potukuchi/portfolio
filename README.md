@@ -1,0 +1,48 @@
+# Durgesh Potukuchi: portfolio
+
+My portfolio site. One page in plain HTML, CSS and JavaScript, with no framework and no build step.
+
+## What's inside
+
+| Path | What it does |
+| --- | --- |
+| `public/index.html` | Page content |
+| `public/styles.css` | Styling |
+| `public/main.js` | Project cards, drawings, degree timeline |
+| `public/_headers` | Security headers, sent by Cloudflare Pages |
+| `scripts/` | Checks for the site files and the live headers |
+| `.github/workflows/checks.yml` | Runs the checks on every push and pull request |
+
+## Security
+
+- A strict Content-Security-Policy: only the site's own files can load, and inline code is blocked
+- No cookies, trackers or third-party scripts. The font is served from this site
+- Gitleaks looks for leaked secrets, including in old commits
+- GitHub Actions are pinned to exact commits and run with read-only access
+- The live security headers are checked every Monday
+
+The page makes one outside request, to the public GitHub API, to show when my current projects were last updated.
+
+## Run it
+
+```bash
+cd public
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+## Run the checks
+
+```bash
+bash scripts/check-site.sh
+bash scripts/check-headers.sh https://your-site.pages.dev
+```
+
+## Accessibility
+
+Every drawing has a text description, and animations stay off for visitors who ask their device for less motion.
+
+## Credits
+
+Typeface: [Archivo](https://fonts.google.com/specimen/Archivo), under the SIL Open Font License (`public/fonts/ARCHIVO-LICENSE.txt`).
