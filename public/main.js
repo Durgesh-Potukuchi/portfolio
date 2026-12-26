@@ -134,6 +134,9 @@ const bar=document.querySelector('.line i'),mainEl=document.querySelector('main'
 const track=()=>{tickd=0;const r=mainEl.getBoundingClientRect(),mid=innerHeight*.6,end=scrollY+innerHeight>=document.documentElement.scrollHeight-4;bar.style.transform=`scaleY(${end?1:Math.max(0,Math.min(1,(mid-r.top)/r.height))})`;secs.forEach(s=>s.classList.toggle('on',end||s.getBoundingClientRect().top<mid-14))};
 const ask=()=>{if(!tickd)tickd=requestAnimationFrame(track)};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);track();
 
+/* on a laptop or desktop, email links open the Gmail website in a new tab; phones keep their own mail app */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches)document.querySelectorAll('a[href^="mailto:"]').forEach(a=>{const m=new URL(a.href);a.href='https://mail.google.com/mail/?'+new URLSearchParams({view:'cm',fs:'1',to:m.pathname,su:m.searchParams.get('subject')||'Hello Durgesh'});a.target='_blank';a.rel='noopener'});
+
 /* real "last updated" dates from GitHub for the two projects in progress */
 document.querySelectorAll('#now .live').forEach(async p=>{try{const r=await fetch('https://api.github.com/repos/Durgesh-Potukuchi/'+p.dataset.r);if(!r.ok)return;const d=Math.floor((Date.now()-new Date((await r.json()).pushed_at))/864e5);if(!(d>=0))return;p.textContent='Last updated '+(d?new Intl.RelativeTimeFormat('en',{numeric:'auto'}).format(-d,'day'):'today')+' on GitHub';p.hidden=false}catch{}});
 }
